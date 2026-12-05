@@ -180,7 +180,7 @@ void log_pools(uint64_t frame) {
                             near, no_col, empty_col);
     }
     static constexpr std::pair<const char*, uint32_t> kNodePools[] = {
-        {"single links", 0xb74484}, {"double links", 0xb74488}, {"entry nodes", 0xb7448c}};
+        {"single links", 0xb74484}, {"double links", 0xb74488}, {"entry nodes", 0xb7448c}, {"colmodels", 0xb744a4}};
     for (const auto& [name, global] : kNodePools) {
         uint32_t pool = mem::read<uint32_t>(global);
         if (!pool) {

@@ -267,6 +267,14 @@ bool op_uses_texture(uint8_t op, uint8_t a0, uint8_t a1, uint8_t a2) {
            (op_uses_arg2(op) && arg_is_texture(a2));
 }
 
+bool reads_texture_arg(uint8_t op, uint8_t a0, uint8_t a1, uint8_t a2) {
+    if (op == top::disable || op == 0) {
+        return false;
+    }
+    return (op_uses_arg0(op) && arg_is_texture(a0)) || (op_uses_arg1(op) && arg_is_texture(a1)) ||
+           (op_uses_arg2(op) && arg_is_texture(a2));
+}
+
 std::array<int, kMaxLights> active_light_slots(const FixedFunctionState& s) {
     std::array<int, kMaxLights> slots{};
     for (unsigned i = 0; i < kMaxLights; ++i) {
@@ -409,6 +417,12 @@ PipelineKey build_pipeline_key(const FixedFunctionState& s, const VertexLayout& 
         sk.color_arg0 = op_uses_arg0(sk.color_op) ? static_cast<uint8_t>(t[tss::colorarg0]) : 0;
         sk.color_arg1 = op_uses_arg1(sk.color_op) ? static_cast<uint8_t>(t[tss::colorarg1]) : 0;
         sk.color_arg2 = op_uses_arg2(sk.color_op) ? static_cast<uint8_t>(t[tss::colorarg2]) : 0;
+        bool unbound = textures[i] == TextureKind::none;
+        if (unbound && reads_texture_arg(sk.color_op, sk.color_arg0, sk.color_arg1, sk.color_arg2)) {
+            sk.color_op = top::selectarg1;
+            sk.color_arg0 = sk.color_arg2 = 0;
+            sk.color_arg1 = ta::current;
+        }
         sk.alpha_op = static_cast<uint8_t>(t[tss::alphaop]);
         if (sk.color_op == top::dotproduct3) {
             sk.alpha_op = top::disable;
@@ -416,6 +430,11 @@ PipelineKey build_pipeline_key(const FixedFunctionState& s, const VertexLayout& 
         sk.alpha_arg0 = op_uses_arg0(sk.alpha_op) ? static_cast<uint8_t>(t[tss::alphaarg0]) : 0;
         sk.alpha_arg1 = op_uses_arg1(sk.alpha_op) ? static_cast<uint8_t>(t[tss::alphaarg1]) : 0;
         sk.alpha_arg2 = op_uses_arg2(sk.alpha_op) ? static_cast<uint8_t>(t[tss::alphaarg2]) : 0;
+        if (unbound && reads_texture_arg(sk.alpha_op, sk.alpha_arg0, sk.alpha_arg1, sk.alpha_arg2)) {
+            sk.alpha_op = top::selectarg1;
+            sk.alpha_arg0 = sk.alpha_arg2 = 0;
+            sk.alpha_arg1 = ta::current;
+        }
         sk.result = t[tss::resultarg] == ta::temp ? 1 : 0;
         bool uses = op_uses_texture(sk.color_op, sk.color_arg0, sk.color_arg1, sk.color_arg2) ||
                     op_uses_texture(sk.alpha_op, sk.alpha_arg0, sk.alpha_arg1, sk.alpha_arg2);

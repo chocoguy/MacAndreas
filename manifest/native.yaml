@@ -104,6 +104,13 @@
   bytes: "68204e0000"
   notes: "CPools::Initialise: the building pool holds 20000 instead of 13000 (push 0x4e20, was push 0x32c8); when two places are required at once (leaving an interior, a cutscene that starts away from the player) CIplStore loads both places' binary IPLs before either is removed; Grove Street and Market together fill 13000 (the permanent text IPL buildings alone are about 9800), and CBuilding::operator new returns null in CFileLoader::LoadObjectInstance"
 
+- addr: 0x00551106
+  kind: byte_patch
+  source: native
+  group: pool-limits
+  bytes: "68204e0000"
+  notes: "CPools::Initialise: the collision model pool holds 20000 instead of 10150 (push 0x4e20, was push 0x27a6); with the 512 MB streaming budget ped and vehicle models stay loaded far longer, each keeps its collision models (peds a skinned hit model as well), the pool fills after a long session and CPedModelInfo::CreateHitColModelSkinned writes through the null CColModel::operator new result (crashes while driving a train and entering a dojo)"
+
 - addr: 0x00733b04
   kind: byte_patch
   source: native

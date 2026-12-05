@@ -4,7 +4,7 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 REPO="$(git remote get-url origin | sed -E 's#^(https://github.com/|git@github.com:)##; s#\.git$##')"
-PROFILE="${MACANDREAS_NOTARY_PROFILE:-macandreas-notary}"
+PROFILE="frontline-notary"
 BUILD="$ROOT/build/release-app"
 DIST="$ROOT/build/dist"
 ZIP_NAME="MacAndreas.zip"
